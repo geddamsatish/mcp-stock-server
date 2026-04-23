@@ -22,9 +22,50 @@ The server speaks MCP over stdio (the default for `mcp.run()`):
 uv run python server.py
 ```
 
-## Use in Cursor
+## Add as an MCP server (Cursor)
 
-Add an MCP server entry that runs the command above (and points at this project’s Python / `uv` environment). After it loads, the client will see the **FinanceExpert** server and its tools.
+1. Open **Cursor Settings → MCP** (or edit your MCP JSON config — often **`~/.cursor/mcp.json`** on macOS/Linux).
+2. Register a **stdio** server whose working directory is this repo and whose command starts `server.py`.
+
+### Option A — `uv run` (recommended)
+
+Replace **`/absolute/path/to/mcp-stock-server`** with the real path where you cloned the repo.
+
+```json
+{
+  "mcpServers": {
+    "FinanceExpert": {
+      "command": "uv",
+      "args": ["run", "python", "server.py"],
+      "cwd": "/absolute/path/to/mcp-stock-server"
+    }
+  }
+}
+```
+
+After `uv sync`, this uses the locked dependencies from **`uv.lock`**.
+
+### Option B — project virtualenv Python
+
+Use this if you prefer not to invoke `uv` from the MCP client:
+
+```json
+{
+  "mcpServers": {
+    "FinanceExpert": {
+      "command": "/absolute/path/to/mcp-stock-server/.venv/bin/python",
+      "args": ["server.py"],
+      "cwd": "/absolute/path/to/mcp-stock-server"
+    }
+  }
+}
+```
+
+Create the venv first (from the repo root): **`uv sync`** (installs deps into `.venv`).
+
+3. **Save** the config and **restart Cursor** (or reload MCP). In the MCP panel you should see **FinanceExpert** with tools **`get_stock_analysis`**, **`get_historical_prices`**, and **`get_stock_price_chart`**.
+
+Other MCP clients (e.g. Claude Code, editors with MCP support) use the same idea: **`command`** + **`args`** + **`cwd`** for a stdio server.
 
 ## Tools
 
